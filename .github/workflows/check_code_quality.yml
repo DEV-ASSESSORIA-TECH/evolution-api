@@ -1,10 +1,10 @@
 name: Check Code Quality
 
-on: 
+on:
   pull_request:
-    branches: [ main, develop ]
+    branches: [main, develop]
   push:
-    branches: [ main, develop ]
+    branches: [main, develop, fix/meta-voice-notes]
 
 jobs:
   check-lint-and-build:
@@ -12,31 +12,37 @@ jobs:
     timeout-minutes: 10
 
     steps:
-    - uses: actions/checkout@v5
-      with:
-        submodules: recursive
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
 
-    - name: Install Node
-      uses: actions/setup-node@v5
-      with:
-        node-version: 20.x
+      - name: Install Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24.x
 
-    - name: Cache node modules
-      uses: actions/cache@v4
-      with:
-        path: ~/.npm
-        key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
-        restore-keys: |
-          ${{ runner.os }}-node-
+      - name: Cache node modules
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-node-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-
 
-    - name: Install packages
-      run: npm ci
-    
-    - name: Check linting
-      run: npm run lint:check
+      - name: Install packages
+        run: npm ci
 
-    - name: Generate Prisma client
-      run: npm run db:generate
+      - name: Check linting
+        run: npm run lint:check
 
-    - name: Check build
-      run: npm run build
+      - name: Generate Prisma client
+        run: npm run db:generate
+
+      - name: Check Meta audio
+        run: npm run test:meta-audio
+        env:
+          CACHE_REDIS_ENABLED: 'false'
+          CACHE_LOCAL_ENABLED: 'false'
+
+      - name: Check build
+        run: npm run build

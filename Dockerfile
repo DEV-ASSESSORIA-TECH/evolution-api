@@ -17,6 +17,7 @@ COPY ./patches ./patches
 RUN npm ci --silent
 
 COPY ./src ./src
+COPY ./test/whatsapp-business-audio.test.ts ./test/whatsapp-business-audio.test.ts
 COPY ./public ./public
 COPY ./prisma ./prisma
 COPY ./manager ./manager
@@ -28,6 +29,8 @@ COPY ./Docker ./Docker
 RUN chmod +x ./Docker/scripts/* && dos2unix ./Docker/scripts/*
 
 RUN ./Docker/scripts/generate_database.sh
+
+RUN CACHE_REDIS_ENABLED=false CACHE_LOCAL_ENABLED=false npm run test:meta-audio
 
 RUN npm run build
 
