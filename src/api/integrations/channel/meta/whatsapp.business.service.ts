@@ -23,6 +23,7 @@ import { Events, wa } from '@api/types/wa.types';
 import { AudioConverter, Chatwoot, ConfigService, Database, Openai, S3, WaBusiness } from '@config/env.config';
 import { BadRequestException, InternalServerErrorException } from '@exceptions';
 import { createJid } from '@utils/createJid';
+import { detectAudioType } from '@utils/detectAudioType';
 import { status } from '@utils/renderStatus';
 import { sendTelemetry } from '@utils/sendTelemetry';
 import axios from 'axios';
@@ -1372,7 +1373,10 @@ export class BusinessStartupService extends ChannelStartupService {
         prepareMedia.id = audio;
         prepareMedia.type = 'link';
       } else if (audio && !file) {
-        mimetype = mimeTypes.lookup(prepareMedia.fileName);
+        const audioType = detectAudioType(Buffer.from(audio.slice(0, 64), 'base64'));
+        prepareMedia.fileName = `${hash}.${audioType.extension}`;
+        prepareMedia.mimetype = audioType.mimetype;
+        mimetype = audioType.mimetype;
         const id = await this.getIdMedia(prepareMedia);
         prepareMedia.id = id;
         prepareMedia.type = 'id';
