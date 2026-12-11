@@ -1031,6 +1031,7 @@ export class BusinessStartupService extends ChannelStartupService {
                 message['fileName'] &&
                 !isImage && { filename: message['fileName'] }),
               ...(message['mediaType'] !== 'audio' && message['caption'] && { caption: message['caption'] }),
+              ...(message['mediaType'] === 'audio' && message['voice'] === true && { voice: true }),
             },
           };
           quoted ? (content.context = { message_id: quoted.id }) : content;
@@ -1315,6 +1316,23 @@ export class BusinessStartupService extends ChannelStartupService {
     number = number.replace(/\D/g, '');
     const hash = `${number}-${new Date().getTime()}`;
 
+    const buffer = file?.buffer || (!isURL(audio) ? Buffer.from(audio, 'base64') : undefined);
+    const detected = buffer ? detectAudioType(buffer) : undefined;
+    if (buffer && !detected) {
+      throw new BadRequestException('O áudio OGG deve conter um cabeçalho Opus válido e completo.');
+    }
+    if (detected?.extension === 'ogg') {
+      const media = {
+        fileName: `${hash}.ogg`,
+        mediaType: 'audio',
+        media: file ? { ...file, originalname: hash + '.ogg', mimetype: detected.mimetype } : audio,
+        mimetype: detected.mimetype,
+        voice: true,
+      };
+      const id = await this.getIdMedia(media, Boolean(file));
+      return { ...media, id, type: 'id' };
+    }
+
     const audioConverterConfig = this.configService.get<AudioConverter>('AUDIO_CONVERTER');
     if (audioConverterConfig.API_URL) {
       this.logger.verbose('Using audio converter API');
@@ -1373,7 +1391,7 @@ export class BusinessStartupService extends ChannelStartupService {
         prepareMedia.id = audio;
         prepareMedia.type = 'link';
       } else if (audio && !file) {
-        const audioType = detectAudioType(Buffer.from(audio.slice(0, 64), 'base64'));
+        const audioType = detected;
         prepareMedia.fileName = `${hash}.${audioType.extension}`;
         prepareMedia.mimetype = audioType.mimetype;
         mimetype = audioType.mimetype;
