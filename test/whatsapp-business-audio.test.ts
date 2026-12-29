@@ -164,4 +164,20 @@ describe('Meta voice-note payloads', () => {
     await assert.rejects(instance.audioWhatsapp({ number: '5511900000000', audio: mp3Id3.toString('base64') }));
     assert.deepEqual(instance.sent[0].audio, { id: 'media-id' });
   });
+
+  it('accepts list rows without a description', async () => {
+    const instance = service();
+    const rows = [
+      { title: 'One', rowId: 'one' },
+      { title: 'Two', rowId: 'two', description: 'Second' },
+    ];
+    await assert.rejects(
+      instance.listMessage({ number: '5511900000000', title: 'Menu', sections: [{ title: 'Options', rows }] }),
+    );
+    const sent = JSON.parse(JSON.stringify(instance.sent[0].interactive.action.sections[0].rows));
+    assert.deepEqual(sent, [
+      { title: 'One', id: 'one' },
+      { title: 'Two', id: 'two', description: 'Second' },
+    ]);
+  });
 });
