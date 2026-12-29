@@ -1698,7 +1698,7 @@ export class BusinessStartupService extends ChannelStartupService {
             rows: section.rows.map((row) => {
               return {
                 title: row.title,
-                description: row.description.substring(0, 72),
+                description: row.description?.substring(0, 72),
                 id: row.rowId,
               };
             }),

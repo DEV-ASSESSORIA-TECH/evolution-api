@@ -135,7 +135,7 @@ export class SendLocationDto extends Metadata {
 
 class Row {
   title: string;
-  description: string;
+  description?: string;
   rowId: string;
 }
 class Section {
