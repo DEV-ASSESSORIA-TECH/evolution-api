@@ -180,4 +180,15 @@ describe('Meta voice-note payloads', () => {
       { title: 'Two', id: 'two', description: 'Second' },
     ]);
   });
+
+  it('sends a footer only when the list defines one', async () => {
+    const sections = [{ title: 'Options', rows: [{ title: 'One', rowId: 'one' }] }];
+    for (const footerText of [undefined, 'Footer']) {
+      const instance = service();
+      await assert.rejects(instance.listMessage({ number: '5511900000000', title: 'Menu', footerText, sections }));
+      const sent = JSON.parse(JSON.stringify(instance.sent[0].interactive));
+      assert.deepEqual(sent.footer, footerText && { text: footerText });
+      assert.equal(sent.header.text, 'Menu');
+    }
+  });
 });

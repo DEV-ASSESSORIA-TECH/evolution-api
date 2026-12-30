@@ -394,7 +394,7 @@ export const listMessageSchema: JSONSchema7 = {
       },
     },
   },
-  required: ['number', 'title', 'footerText', 'buttonText', 'sections'],
+  required: ['number', 'title', 'buttonText', 'sections'],
 };
 
 export const buttonsMessageSchema: JSONSchema7 = {

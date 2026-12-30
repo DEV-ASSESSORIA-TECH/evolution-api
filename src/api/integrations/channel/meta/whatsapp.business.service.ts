@@ -1089,9 +1089,9 @@ export class BusinessStartupService extends ChannelStartupService {
               body: {
                 text: message['listMessage']['description'],
               },
-              footer: {
-                text: message['listMessage']['footerText'],
-              },
+              ...(message['listMessage']['footerText'] && {
+                footer: { text: message['listMessage']['footerText'] },
+              }),
               action: {
                 button: message['listMessage']['buttonText'],
                 sections: message['listMessage']['sections'],
